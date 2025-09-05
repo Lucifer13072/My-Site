@@ -1,0 +1,84 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"log"
+)
+
+func YooKassaCallbackHandler(w http.ResponseWriter, r *http.Request) {
+	var body map[string]interface{}
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		http.Error(w, "Некорректный JSON", http.StatusBadRequest)
+		return
+	}
+
+	object, ok := body["object"].(map[string]interface{})
+	if !ok {
+		http.Error(w, "Нет object", http.StatusBadRequest)
+		return
+	}
+
+	status, ok := object["status"].(string)
+	if !ok {
+		http.Error(w, "Некорректный статус", http.StatusBadRequest)
+		return
+	}
+
+	paymentID, ok := object["id"].(string)
+	if !ok {
+		http.Error(w, "Некорректный payment_id", http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("Webhook received: payment_id=%s status=%s", paymentID, status)
+
+	if status == "succeeded" {
+		db := InitDB()
+		defer db.Close()
+
+		var userID int
+		var amount float64
+		err := db.QueryRow("SELECT user_id, amount FROM payments WHERE payment_id = ?", paymentID).Scan(&userID, &amount)
+		if err != nil {
+			http.Error(w, "Платёж не найден", http.StatusNotFound)
+			return
+		}
+
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, "Ошибка транзакции", http.StatusInternalServerError)
+			return
+		}
+
+		_, err = tx.Exec("UPDATE users SET money = money + ? WHERE id = ?", amount, userID)
+		if err != nil {
+			tx.Rollback()
+			http.Error(w, "Ошибка пополнения", http.StatusInternalServerError)
+			return
+		}
+
+		_, err = tx.Exec("UPDATE payments SET status = 'succeeded' WHERE payment_id = ?", paymentID)
+		if err != nil {
+			tx.Rollback()
+			http.Error(w, "Ошибка обновления статуса", http.StatusInternalServerError)
+			return
+		}
+
+		if err := tx.Commit(); err != nil {
+			http.Error(w, "Ошибка фиксации транзакции", http.StatusInternalServerError)
+			return
+		}
+	} else {
+		// Можно обновить статус в БД для всех других вариантов
+		db := InitDB()
+		defer db.Close()
+		_, err := db.Exec("UPDATE payments SET status = ? WHERE payment_id = ?", status, paymentID)
+		if err != nil {
+			log.Printf("Ошибка обновления статуса %s для платежа %s: %v", status, paymentID, err)
+		}
+	}
+
+	w.WriteHeader(http.StatusOK)
+}

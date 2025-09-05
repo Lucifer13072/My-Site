@@ -19,10 +19,10 @@
             <p>ID: <strong>{{.walletid}}</strong></p>
             <p>Баланс: <strong>{{.money}}₽</strong></p>
         </div>
-<!--        <form action="/addmoney" method="POST">-->
-<!--            <input type="number" name="amount" placeholder="Money" required>-->
-<!--            <button class="button-money"  type="submit">Пополнить</button>-->
-<!--        </form>-->
+       <form action="/addmoney" method="POST" style="margin-top: 10px">
+            <input type="number" name="amount" placeholder="Money" required>
+            <button class="button-money"  type="submit">Пополнить</button>
+        </form>
         <div class="transactions" style="margin-top: 10px">
             <h3>История транзакций</h3>
             <hr>
@@ -46,7 +46,6 @@
             </table>
         </div>
     </div>
-
     <div class="profile-info">
         <div class="avatar"><img style="max-height: 100%;  border-radius: 50%;" src="{{.avatar}}"><button type="button" class="avatar-edit btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal"><img style="max-height: 20px" src="assets/images/icon-edit.png"></button></div>
         <div class="profile-fields">

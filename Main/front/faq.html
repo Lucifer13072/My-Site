@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ</title>
+  <style>
+    /* Сброс базовых стилей */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      background: #f4f4f4;
+      color: #333;
+      padding: 20px;
+    }
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .faq-header {
+      background: #2aa12e;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    .faq-header h1 {
+      font-size: 2rem;
+    }
+    .faq-item {
+      border-bottom: 1px solid #eee;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    details {
+      padding: 15px 20px;
+      cursor: pointer;
+    }
+    summary {
+      font-size: 1.1rem;
+      font-weight: bold;
+      position: relative;
+      list-style: none;
+    }
+    summary::marker {
+      content: none;
+    }
+    summary::after {
+      content: '\25BC';
+      position: absolute;
+      right: 0;
+      transition: transform 0.2s ease;
+    }
+    details[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .answer {
+      padding: 10px 0 0 0;
+      font-size: 1rem;
+    }
+    @media (max-width: 600px) {
+      .faq-header h1 {
+        font-size: 1.5rem;
+      }
+      summary {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="faq-container">
+    <header class="faq-header">
+      <h1>Часто задаваемые вопросы</h1>
+    </header>
+    <div class="faq-item">
+      <details>
+        <summary>Как пополнить баланс</summary>
+        <div class="answer">
+          Перейдите в личный кабинет на сайте и в поле введите сумму на которую вы хотите пополнить баланс.
+        </div>
+      </details>
+    </div>
+    <div class="faq-item">
+      <details>
+        <summary>Какие способы оплаты поддерживаются?</summary>
+        <div class="answer">
+          Мы принимаем банковские карты Visa и MasterCard, а также платежи через PayPal.
+        </div>
+      </details>
+    </div>
+    <div class="faq-item">
+      <details>
+        <summary>Как изменить фото профиля?</summary>
+        <div class="answer">
+          В личном кабинете на аватарке профиля, в правом нижнем углу есть кнопка редактировать фото.
+        </div>
+      </details>
+    </div>
+    <div class="faq-item">
+      <details>
+        <summary>Куда обратиться за поддержкой?</summary>
+        <div class="answer">
+          Вы можете написать на почту support@tytyber.ru.
+        </div>
+      </details>
+    </div>
+  </div>
+</body>
+</html>

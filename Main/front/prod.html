@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Наш продукт — в разработке</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Основные настройки */
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: #39ff14;
+      font-family: 'Orbitron', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: linear-gradient(45deg, #000000, #0f0f0f, #000000);
+      background-size: 400% 400%;
+      animation: bgAnimation 20s ease infinite;
+    }
+
+    /* Анимация фона */
+    @keyframes bgAnimation {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    /* Контейнер */
+    .container {
+      text-align: center;
+      padding: 3rem;
+      border: 2px solid #39ff14;
+      border-radius: 2rem;
+      box-shadow: 0 0 20px #39ff14, 0 0 40px #39ff14;
+      backdrop-filter: blur(8px);
+      animation: glow 2s ease-in-out infinite alternate;
+      max-width: 90%;
+      width: 500px;
+    }
+
+    /* Заголовок */
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14;
+      animation: flicker 3s infinite;
+    }
+
+    /* Анимация неонового мерцания */
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.4; }
+    }
+
+    /* Текст */
+    p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    /* Кнопка подписки */
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      font-size: 1.1rem;
+      text-decoration: none;
+      color: #000;
+      background-color: #39ff14;
+      border-radius: 2rem;
+      box-shadow: 0 0 10px #39ff14;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: rgba(255,255,255,0.2);
+      transform: skewX(-25deg);
+      transition: left 0.5s ease;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #39ff14, 0 0 30px #39ff14;
+    }
+    .btn:hover::after {
+      left: 125%;
+    }
+
+    /* Лоадер */
+    .loader {
+      margin: 2rem auto 0;
+      border: 6px solid rgba(57,255,20,0.1);
+      border-top: 6px solid #39ff14;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {to { transform: rotate(360deg); }}
+
+    /* Glow animation для контейнера */
+    @keyframes glow {
+      from { box-shadow: 0 0 20px #39ff14, 0 0 40px #39ff14; }
+      to { box-shadow: 0 0 30px #39ff14, 0 0 60px #39ff14; }
+    }
+
+    /* Адаптив */
+    @media (max-width: 600px) {
+      h1 { font-size: 2.2rem; }
+      p { font-size: 1rem; }
+      .container { padding: 2rem; }
+      .btn { padding: 0.5rem 1.5rem; font-size: 1rem; }
+      .loader { width: 50px; height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ В разработке</h1>
+    <p>Мы трудимся над созданием инновационного продукта, который изменит всё. Скоро новые фишки и релиз!</p>
+    <a href="https://discord.gg/tk3GbRyxsz" class="btn">Подписаться на обновления</a>
+    <div class="loader"></div>
+  </div>
+</body>
+</html>

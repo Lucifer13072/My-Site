@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"golang.org/x/crypto/bcrypt"
+	"gopkg.in/gomail.v2"
 	"math/big"
 	"time"
 	"tytyber.ru/API"
@@ -44,6 +45,18 @@ func RegisterUser(name, password, mail string) error {
 		return err
 	}
 
+	token := genToken(32)
+	expires := time.Now().Add(24 * time.Hour)
+
+	_, err = db.Exec(
+		"UPDATE users SET confirm_token=?, token_expires_at=? WHERE name=?",
+		token, expires, name,
+	)
+	if err != nil {
+		return fmt.Errorf("не смог сохранить токен подтверждения: %w", err)
+	}
+	sendConfirmMail(mail, token)
+
 	return nil
 }
 
@@ -79,4 +92,32 @@ func genWallet() string {
 
 	wallet := fmt.Sprintf("T-WALLET-%d", maxID.Int64)
 	return wallet
+}
+
+func genToken(length int) string {
+	const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, length)
+	for i := range b {
+		n, _ := rand.Int(rand.Reader, big.NewInt(int64(len(letters))))
+		b[i] = letters[n.Int64()]
+	}
+	return string(b)
+}
+
+func sendConfirmMail(to, token string) error {
+	m := gomail.NewMessage()
+	m.SetHeader("From", "no-reply@tytyber.ru")
+	m.SetHeader("To", to)
+	m.SetHeader("Subject", "Подтвердите email на Tytyber KRP")
+	link := fmt.Sprintf("https://tytyber.ru/confirm?token=%s", token)
+	m.SetBody("text/html", fmt.Sprintf(
+		`<p>Привет, %s!</p>
+     <p>Чтобы активировать аккаунт, нажми на ссылку:</p>
+     <a href="%s">%s</a>
+     <p>Ссылка действительна 24 часа.</p>`,
+		to, link, link,
+	))
+
+	dialer := gomail.NewDialer("smtp.tytyber.ru", 587, "smtp-user", "smtp-pass")
+	return dialer.DialAndSend(m)
 }

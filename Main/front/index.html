@@ -2,7 +2,20 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Tytyber</title>
+    <title>Tytyber — сайт для тихого программиста</title>
+
+  <!-- Описание -->
+  <meta name="description" content="Tytyber — это цифровая визитка, превращённая в экосистему: здесь собраны все мои приложения, плагины и разработки!">
+
+  <!-- Ключевые слова -->
+  <meta name="keywords" content="Tytyber, личная визитка, экосистема приложений, Lucifer, ML-инженер, P2P-мессенджер, плагины Minecraft, нейросети, API, плагины для Go, YooKassa интеграция">
+
+  <!-- Автор и лицензия -->
+  <meta name="author" content="Tytyber — ML‑инженер и разработчик">
+  <meta name="copyright" content="© 2025 Tytyber">
+
+  <!-- Тема и цвет (для мобильных) -->
+  <meta name="theme-color" content="#111111">
     <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +24,22 @@
     <link href="assets/styles/main.css" rel="stylesheet">
 </head>
 <body>
+    <!-- Yandex.Metrika counter -->
+<script type="text/javascript" >
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(102721198, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/102721198" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
     <div class="main-block">
         <div class="container-fluid">
             <nav class="navbar navbar-expand-lg">
@@ -29,14 +58,15 @@
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Projects
+                                    Projects and products
                                 </a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#">ADAM</a></li>
-                                    <li><a class="dropdown-item" href="#">AIG</a></li>
-                                    <li><a class="dropdown-item" href="#">Nexon</a></li>
-                                    <li><a class="dropdown-item" href="#">ATUI</a></li>
+                                    <li><a class="dropdown-item" href="/prod">Tytyber VPN</a></li>
+                                    <li><a class="dropdown-item" href="https://krp.tytyber.ru">Minecraft Server</a></li>
                                 </ul>
+                            </li>
+                             <li class="nav-item">
+                                <a class="nav-link" href="https://krp.tytyber.ru">Minecraft Server</a>
                             </li>
                         </ul>
                         <form class="d-flex" role="search">
@@ -82,7 +112,7 @@
                         <p class="about-text">Design: Figma, Photoshop, After Effect... </p>
                     </div>
                     <div class="col">
-                        <p class="about-title">About me</p>
+                        <p class="about-title">About site</p>
                         <p class="about-text">I'm a software developer who's spent almost a decade tinkering with non-profit projects, primarily focusing on Machine Learning and Data Science. I've even built my own LLM (Large Language Model) and a diffusion model – it's been a blast diving deep into AI! But that's not all I do. I also enjoy building web apps and creating games, crafting engaging and interactive stuff. My biggest dream? To help build AGI (Artificial General Intelligence) and really stretch the limits of what tech can achieve. Let's get in touch and see what cool things we can create!</p>
                     </div>
                 </div>
@@ -97,10 +127,15 @@
                 </div>
                 <div class="col-4">
                     <div class="discord-block">
-                        <div class="container-fluid" style="align-items: center"></div>
-                        <p class="discord-title">My discord Server</p>
-                        <iframe class="discord" src="https://discord.com/widget?id=847385378440871946&theme=dark" width="90%" height="90%" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+                    <p class="discord-title">My Discord Server</p>
+                    <div class="embed-responsive">
+                      <iframe
+                        src="https://discord.com/widget?id=847385378440871946&theme=dark"
+                        allowtransparency="true"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                      ></iframe>
                     </div>
+                  </div>
                 </div>
             </div>
         </div>
@@ -109,6 +144,11 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col">
+                    <p class="footer-title">Information</p>
+                    <p><a href="https://docs.google.com/document/d/1mE66QBDCkF-wAGjJI5wm_G8yLZDbcm-2UPVwC2qR7y8/edit?usp=sharing" class="footer-description">Пользовательское соглашение</a><p>
+                    <p><a href="/faq" class="footer-description">FAQ</a><p>
+                    <p><p>
+                    <hr>
                 </div>
                 <div class="col">
                     <p class="footer-title">Contact information</p>
@@ -118,6 +158,9 @@
                     <hr>
                 </div>
                 <div class="col">
+                    <p class="footer-title">Legal information</p>
+                    <p class="footer-description">Тактаев Андрей Сергеевич</p>
+                    <p class="footer-description">ИНН: 772845480106</p>
                 </div>
             </div>
         </div>

@@ -1,6 +1,7 @@
 package main
 
 import ( // для хеширования паролей
+	"database/sql"
 	"fmt"
 	"github.com/gorilla/sessions"
 	"html/template"
@@ -12,20 +13,12 @@ import ( // для хеширования паролей
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	api "tytyber.ru/API"
 	admin "tytyber.ru/Main/Admin/back"
 )
 
-var tpl = template.Must(template.ParseFiles(
-	"Main/front/index.html",
-	"Main/Admin/front/admin.html",
-	"Main/Admin/front/users.html",
-	"Main/front/reg.html",
-	"Main/front/auth.html",
-	"Main/front/profile.html",
-	"Main/front/blog.html",
-	"Main/front/404.html",
-	"Main/front/403.html"))
+var tpl = template.Must(template.ParseGlob("Main/front/*.html"))
 
 var store = sessions.NewCookieStore([]byte("super-secret-key"))
 
@@ -403,9 +396,6 @@ func adminUsers(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func proxyAPIHandler(w http.ResponseWriter, r *http.Request) {
-	api.UserIndifecation()
-}
 
 func replaceRulesHandle(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
@@ -511,10 +501,103 @@ func forbiddenHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func ConfirmHandler(w http.ResponseWriter, r *http.Request) {
+	token := r.URL.Query().Get("token")
+	if token == "" {
+		http.Error(w, "токен отсутствует", http.StatusBadRequest)
+		return
+	}
+
+	db := api.InitDB()
+	defer db.Close()
+
+	var expiresAt time.Time
+	err := db.QueryRow(
+		"SELECT token_expires_at FROM users WHERE confirm_token=?", token,
+	).Scan(&expiresAt)
+	if err == sql.ErrNoRows {
+		http.Error(w, "некорректный токен", http.StatusBadRequest)
+		return
+	} else if err != nil {
+		http.Error(w, "ошибка сервера", http.StatusInternalServerError)
+		return
+	}
+
+	if time.Now().After(expiresAt) {
+		http.Error(w, "срок действия токена истек", http.StatusBadRequest)
+		return
+	}
+
+	_, err = db.Exec(
+		"UPDATE users SET email_confirmed=true, confirm_token=NULL, token_expires_at=NULL WHERE confirm_token=?",
+		token,
+	)
+	if err != nil {
+		http.Error(w, "не удалось подтвердить почту", http.StatusInternalServerError)
+		return
+	}
+
+	fmt.Fprintf(w, "Email успешно подтверждён! 😊")
+}
+
+func faqHandler(w http.ResponseWriter, r *http.Request) {
+	err := tpl.ExecuteTemplate(w, "faq.html", nil)
+	if err != nil {
+		http.Error(w, "Ошибка при рендере страницы", http.StatusInternalServerError)
+	}
+}
+
+func prodHandler(w http.ResponseWriter, r *http.Request) {
+	err := tpl.ExecuteTemplate(w, "prod.html", nil)
+	if err != nil {
+		http.Error(w, "Ошибка при рендере страницы", http.StatusInternalServerError)
+	}
+}
+
+
+func resetPasswordHandler(w http.ResponseWriter, r *http.Request) {
+    if r.Method == http.MethodGet {
+        // token из query
+        token := r.URL.Query().Get("token")
+        tpl.ExecuteTemplate(w, "resetpassword.html", map[string]interface{}{
+            "Token": token,
+        })
+        return
+    }
+
+    // POST
+    token := r.FormValue("token")
+    newPass := r.FormValue("password")
+    err := api.ResetPassword(token, newPass)
+    if err != nil {
+        tpl.ExecuteTemplate(w, "resetpassword.html", map[string]interface{}{
+            "Error": err.Error(),
+            "Token": token,
+        })
+    } else {
+        http.Redirect(w, r, "/login?reset_success=1", http.StatusSeeOther)
+    }
+}
+
+func forgotPasswordHandler(w http.ResponseWriter, r *http.Request) {
+    data := map[string]interface{}{}
+    if r.Method == http.MethodPost {
+        email := r.FormValue("email")
+        err := api.RequestPasswordReset(email)
+        if err != nil {
+            data["Error"] = err.Error()
+        } else {
+            data["Flash"] = "Ссылка для сброса пароля отправлена на ваш email."
+        }
+    }
+    tpl.ExecuteTemplate(w, "forgotpassword.html", data)
+}
+
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "3000"
+		port = "8000"
 	}
 
 	mux := http.NewServeMux()
@@ -534,10 +617,15 @@ func main() {
 	mux.HandleFunc("/addmoney", api.TopUpHandler)
 	mux.HandleFunc("/upload-avatar", avatarHandler)
 	mux.HandleFunc("/blog", blogHandler)
-	mux.HandleFunc("/proxyapi", proxyAPIHandler)
 	mux.HandleFunc("/admin/users", adminUsers)
 	mux.HandleFunc("/admin/rulesreplace", replaceRulesHandle)
 	mux.HandleFunc("/admin/deleteusers", deleteUserHandle)
+	mux.HandleFunc("/yookassa/callback", api.YooKassaCallbackHandler)
+	mux.HandleFunc("/confirm", ConfirmHandler)
+	mux.HandleFunc("/faq", faqHandler)
+	mux.HandleFunc("/prod", prodHandler)
+	mux.HandleFunc("/forgot-password", forgotPasswordHandler)
+	mux.HandleFunc("/reset-password", resetPasswordHandler)
 
 	// Обернём mux в statusRecorder, чтобы ловить 404
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

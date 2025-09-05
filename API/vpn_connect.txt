@@ -1,0 +1,118 @@
+package api
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"net"
+	"net/http"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+// Предполагается, что InitDB() уже вызывается в main и
+// инициализирует глобальный объект db
+var db *sql.DB
+
+// SetDB позволяет установить db из main
+func SetDB(database *sql.DB) {
+	db = database
+}
+
+// Пользовательская структура для данных авторизации
+type authRequest struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+// Authenticate проверяет наличие пользователя и корректность пароля
+func Authenticate(username, password string) (userID int, err error) {
+	var hashed string
+	row := db.QueryRow("SELECT id, password FROM users WHERE name = ?", username)
+	err = row.Scan(&userID, &hashed)
+	if err == sql.ErrNoRows {
+		return 0, errors.New("user not found")
+	} else if err != nil {
+		return 0, err
+	}
+
+	if bcrypt.CompareHashAndPassword([]byte(hashed), []byte(password)) != nil {
+		return 0, errors.New("invalid credentials")
+	}
+
+	return userID, nil
+}
+
+// HasActiveAccess проверяет, куплен ли VPN у пользователя
+func HasActiveAccess(userID int) (bool, error) {
+	var active int
+	row := db.QueryRow("SELECT COUNT(*) FROM proxy_access WHERE user_id = ? AND is_active = 1", userID)
+	err := row.Scan(&active)
+	if err != nil {
+		return false, err
+	}
+
+	return active > 0, nil
+}
+
+// HandleVPNConnect авторизует клиента и делает TCP-прокси на внутренний VPN-сервер
+func HandleVPNConnect(w http.ResponseWriter, r *http.Request) {
+    log.Println("VPN connect request received from", r.RemoteAddr)
+	// Декодируем JSON
+	var req authRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+
+	// Аутентификация
+	userID, err := Authenticate(req.Username, req.Password)
+	if err != nil {
+		http.Error(w, "auth failed: "+err.Error(), http.StatusUnauthorized)
+		return
+	}
+
+	// Проверяем доступ
+	has, err := HasActiveAccess(userID)
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+	if !has {
+		http.Error(w, "no active subscription", http.StatusForbidden)
+		return
+	}
+
+	// Хижаем подключение и создаем туннель
+	hijacker, ok := w.(http.Hijacker)
+	if !ok {
+		http.Error(w, "hijacking not supported", http.StatusInternalServerError)
+		return
+	}
+
+tcpConn, clientBuf, err := hijacker.Hijack()
+	if err != nil {
+		http.Error(w, "hijack error", http.StatusInternalServerError)
+		return
+	}
+	defer tcpConn.Close()
+
+	// Подключаемся к внутреннему VPN-серверу
+	serverConn, err := net.Dial("tcp", "127.0.0.1:1194") // Порт VPN-сервера
+	if err != nil {
+		log.Println("dial vpn server failed:", err)
+		return
+	}
+	defer serverConn.Close()
+
+	// Proxy client <-> VPN server
+	go io.Copy(serverConn, clientBuf)
+	io.Copy(clientBuf, serverConn)
+}
+
+// connClose закрывает буферизированное соединение
+func connClose(conn net.Conn) {
+	_ = conn.Close()
+}
