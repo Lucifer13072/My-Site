@@ -9,7 +9,7 @@ import (
 
 func InitDB() *sql.DB {
 	// Задаём параметры подключения: юзер, пароль, хост, порт, имя базы
-	dsn := "root:@tcp(192.168.1.9:3306)/tytyber_api"
+	dsn := "root:@tcp()"
 
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
